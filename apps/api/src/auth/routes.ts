@@ -4,7 +4,7 @@ import { rateLimit } from "express-rate-limit";
 import { LoginInput, RegisterInput, type AuthResponse, type PublicUser } from "@relay/shared";
 import type { Config } from "../config";
 import type { Database } from "../db";
-import { HttpError, asyncHandler, sendError } from "../http";
+import { HttpError, asyncHandler, isTrustedOrigin, sendError } from "../http";
 import { requireAuth } from "./middleware";
 import {
   REFRESH_TTL_SECONDS,
@@ -106,6 +106,7 @@ export function authRouter(db: Database, config: Config): Router {
     "/refresh",
     limiter,
     asyncHandler(async (req, res) => {
+      if (!isTrustedOrigin(req.header("origin"), config.WEB_ORIGIN)) throw new HttpError(403, "FORBIDDEN", "Origin not allowed.");
       const token = req.cookies?.[REFRESH_COOKIE];
       const userId = typeof token === "string" ? verifyRefreshToken(token, config) : null;
       if (!userId) throw new HttpError(401, "UNAUTHENTICATED", "Sign in to continue.");
@@ -115,7 +116,8 @@ export function authRouter(db: Database, config: Config): Router {
     }),
   );
 
-  router.post("/logout", (_req, res) => {
+  router.post("/logout", (req, res) => {
+    if (!isTrustedOrigin(req.header("origin"), config.WEB_ORIGIN)) return void sendError(res, 403, "FORBIDDEN", "Origin not allowed.");
     res.clearCookie(REFRESH_COOKIE, { ...refreshCookieOptions(config), maxAge: undefined });
     res.status(204).end();
   });
