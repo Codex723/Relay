@@ -169,3 +169,32 @@ export const RiderOfferView = z.object({
   order: RiderOrderView,
 });
 export type RiderOfferView = z.infer<typeof RiderOfferView>;
+
+// ---- Admin (read-only operations view) ----
+// Deliberately no email, phone or password fields: an operations list does
+// not need contact details, and credentials never leave the API.
+export const AdminOrderSummary = z.object({
+  id: z.string().uuid(),
+  status: OrderStatus,
+  customerName: z.string(),
+  vendorName: z.string(),
+  riderId: z.string().uuid().nullable(),
+  totalKobo: z.number().int(),
+  dropAddress: z.string(),
+  dispatchAttempts: z.number().int(),
+  dispatchAlertedAt: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type AdminOrderSummary = z.infer<typeof AdminOrderSummary>;
+
+export const AdminRiderSummary = z.object({
+  userId: z.string().uuid(),
+  name: z.string(),
+  isOnline: z.boolean(),
+  vehicleType: z.string().nullable(),
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
+  lastSeenAt: z.string().nullable(),
+});
+export type AdminRiderSummary = z.infer<typeof AdminRiderSummary>;
