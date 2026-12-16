@@ -12,6 +12,7 @@ interface RegisterInput {
   email: string;
   password: string;
   phone?: string;
+  role?: "CUSTOMER" | "RIDER";
 }
 
 interface AuthContextValue {
