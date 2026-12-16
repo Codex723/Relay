@@ -18,7 +18,13 @@ export function Header() {
         </Link>
         <nav aria-label="Main" className="flex items-center gap-3 whitespace-nowrap text-sm sm:gap-6">
           <Link href="/vendors" className="min-h-[44px] content-center">Vendors</Link>
-          {status === "authed" && <Link href="/orders" className="min-h-[44px] content-center">Orders</Link>}
+          {status === "authed" && user?.role === "ADMIN" ? (
+            <Link href="/admin" className="min-h-[44px] content-center">Operations</Link>
+          ) : status === "authed" && user?.role === "RIDER" ? (
+            <Link href="/rider" className="min-h-[44px] content-center">Rider</Link>
+          ) : status === "authed" ? (
+            <Link href="/orders" className="min-h-[44px] content-center">Orders</Link>
+          ) : null}
           <Link href="/cart" className="relative min-h-[44px] content-center">
             Cart
             {count > 0 && (
@@ -52,7 +58,7 @@ export function Header() {
 export function CartBar() {
   const { count, subtotalKobo } = useCart();
   const path = usePathname();
-  const hidden = ["/cart", "/checkout", "/orders", "/login", "/register"].some((p) => path.startsWith(p));
+  const hidden = ["/cart", "/checkout", "/orders", "/login", "/register", "/rider", "/admin"].some((p) => path.startsWith(p));
   if (count === 0 || hidden) return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
