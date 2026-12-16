@@ -16,6 +16,7 @@ export function RegisterForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [role, setRole] = useState<"CUSTOMER" | "RIDER">("CUSTOMER");
 
   useEffect(() => {
     if (status === "authed") router.replace(next);
@@ -26,8 +27,8 @@ export function RegisterForm() {
     setBusy(true);
     setError(null);
     try {
-      await register({ name: name.trim(), email: email.trim(), password, ...(phone.trim() ? { phone: phone.trim() } : {}) });
-      router.replace(next);
+      await register({ name: name.trim(), email: email.trim(), password, role, ...(phone.trim() ? { phone: phone.trim() } : {}) });
+      router.replace(role === "RIDER" ? "/rider" : next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create your account.");
       setBusy(false);
@@ -53,6 +54,13 @@ export function RegisterForm() {
         <div>
           <label htmlFor="password" className="label">Password (at least 10 characters)</label>
           <input id="password" name="password" type="password" autoComplete="new-password" required minLength={10} className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="role" className="label">Account type</label>
+          <select id="role" className="field" value={role} onChange={(e) => setRole(e.target.value as "CUSTOMER" | "RIDER")}>
+            <option value="CUSTOMER">Customer</option>
+            <option value="RIDER">Rider</option>
+          </select>
         </div>
         {error && <p role="alert" className="text-danger">{error}</p>}
         <button type="submit" className="btn-primary w-full" disabled={busy || !name || !email || password.length < 10}>{busy ? "Creating account…" : "Create account"}</button>
