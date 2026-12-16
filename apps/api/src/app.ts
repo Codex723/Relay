@@ -3,6 +3,7 @@ import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import type { HealthResponse } from "@relay/shared";
+import { adminRouter } from "./admin/routes";
 import { authRouter } from "./auth/routes";
 import { LIVE_PAGE } from "./dev/livePage";
 import type { Config } from "./config";
@@ -60,6 +61,7 @@ export function createApp({ db, config, paystack, dispatcher, realtime = noopRea
   app.use("/vendors", vendorsRouter(db));
   app.use("/orders", ordersRouter(db, config, paystack, realtime));
   app.use("/rider", riderRouter(db, config, dispatcher, realtime));
+  app.use("/admin", adminRouter(db, config));
   extend?.(app);
 
   app.use((_req, res) => void sendError(res, 404, "NOT_FOUND", "Route not found."));

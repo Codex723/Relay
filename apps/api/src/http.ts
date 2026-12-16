@@ -19,6 +19,13 @@ function zodIssues(err: unknown): ZodIssue[] | null {
   return e.name === "ZodError" && Array.isArray(e.issues) ? (e.issues as ZodIssue[]) : null;
 }
 
+// Cookie-authenticated endpoints (refresh/logout) need a CSRF guard on top of CORS:
+// CORS stops another site reading the reply, not sending the request. Browsers always
+// send Origin on POST, so a present-but-foreign Origin is rejected; non-browser
+// clients that send no Origin are unaffected (they hold no ambient cookie).
+export const isTrustedOrigin = (origin: string | undefined, webOrigin: string): boolean =>
+  origin === undefined || origin === webOrigin;
+
 export const sendError = (res: Response, status: number, code: string, message: string) =>
   res.status(status).json({ error: { code, message } });
 
